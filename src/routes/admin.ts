@@ -19,6 +19,7 @@ import {
   listCampaigns,
   resumeCampaign,
   scheduleCampaign,
+  setCampaignHidden,
   sendTest,
   unscheduleCampaign,
   updateCampaign,
@@ -271,7 +272,7 @@ api.post("/subscribers/:id/erase", async (c) => {
 api.get("/campaigns", async (c) => {
   const rows = await listCampaigns(c.get("ctx"), P(c).id, { limit: 200 });
   return ok(c, {
-    data: rows.map((r) => ({ id: r.id, subject: r.subject, status: r.status, createdBy: r.createdBy, sentAt: r.sentAt, scheduledAt: r.scheduledAt, createdAt: r.createdAt })),
+    data: rows.map((r) => ({ id: r.id, subject: r.subject, status: r.status, hidden: r.hidden, createdBy: r.createdBy, sentAt: r.sentAt, scheduledAt: r.scheduledAt, createdAt: r.createdAt })),
   });
 });
 
@@ -337,6 +338,12 @@ for (const [action, fn] of [
     return ok(c);
   });
 }
+
+api.post("/campaigns/:id/visibility", async (c) => {
+  const f = await readJson(c);
+  await setCampaignHidden(c.get("ctx"), P(c).id, c.req.param("id"), f.hidden);
+  return ok(c);
+});
 
 api.get("/campaigns/:id/counts", async (c) => {
   const cmp = await getCampaign(c.get("ctx"), P(c).id, c.req.param("id"));

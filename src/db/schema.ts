@@ -84,6 +84,8 @@ export const campaigns = sqliteTable(
     segment: text("segment", { mode: "json" }).$type<{ tags?: string[] } | null>(),
     scheduledAt: integer("scheduled_at"),
     sentAt: integer("sent_at"),
+    // Left out of the public archive list, RSS and sitemap; the issue page still opens by link.
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
     fanoutComplete: integer("fanout_complete", { mode: "boolean" }).notNull().default(false),
     pausedReason: text("paused_reason"),
     // Counts at the last resume; safety rails only look at what happened after it.

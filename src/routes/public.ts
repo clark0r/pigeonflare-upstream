@@ -204,7 +204,7 @@ pub.get("/p/:publication", async (c) => {
   const issues = await ctx.db
     .select()
     .from(campaigns)
-    .where(and(eq(campaigns.publicationId, p.id), eq(campaigns.status, "sent")))
+    .where(and(eq(campaigns.publicationId, p.id), eq(campaigns.status, "sent"), eq(campaigns.hidden, false)))
     .orderBy(desc(campaigns.sentAt))
     .limit(200)
     .all();
@@ -238,7 +238,7 @@ pub.get("/p/:publication/rss.xml", async (c) => {
   const issues = await ctx.db
     .select()
     .from(campaigns)
-    .where(and(eq(campaigns.publicationId, p.id), eq(campaigns.status, "sent")))
+    .where(and(eq(campaigns.publicationId, p.id), eq(campaigns.status, "sent"), eq(campaigns.hidden, false)))
     .orderBy(desc(campaigns.sentAt))
     .limit(50)
     .all();
@@ -278,7 +278,7 @@ pub.get("/p/:publication/:slug", async (c) => {
     page({
       title: `${issue.subject} — ${p.name}`,
       description: desc,
-      noindex: !p.archiveEnabled,
+      noindex: !p.archiveEnabled || issue.hidden,
       head,
       body: html`<div class="pf-site">${archiveHeader(p, base)}<main class="pf-site-main">
 <div class="pf-stack" style="gap:8px">${p.archiveEnabled ? html`<a class="pf-back" href="${base}/p/${p.slug}">${icon("arrowLeft", 14)}All issues · ${fmtDay(issue.sentAt!)}</a>` : html`<span class="pf-small pf-muted">${fmtDay(issue.sentAt!)}</span>`}
@@ -301,7 +301,7 @@ pub.get("/sitemap.xml", async (c) => {
     const issues = await ctx.db
       .select({ slug: campaigns.slug, sentAt: campaigns.sentAt })
       .from(campaigns)
-      .where(and(eq(campaigns.publicationId, p.id), eq(campaigns.status, "sent")))
+      .where(and(eq(campaigns.publicationId, p.id), eq(campaigns.status, "sent"), eq(campaigns.hidden, false)))
       .all();
     for (const i of issues) urls.push(`<url><loc>${base}/p/${p.slug}/${i.slug}</loc><lastmod>${new Date(i.sentAt!).toISOString().slice(0, 10)}</lastmod></url>`);
   }
